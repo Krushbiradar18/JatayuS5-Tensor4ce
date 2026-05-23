@@ -10,6 +10,11 @@ export default defineConfig(({ mode }) => ({
     hmr: {
       overlay: false,
     },
+    allowedHosts: [
+      "tensor4ce.dev",
+      "www.tensor4ce.dev",
+      "localhost",
+    ],
     proxy: {
       "/api": {
         target: "http://localhost:8000",

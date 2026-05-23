@@ -1199,6 +1199,14 @@ def login(credentials: dict):
             "message": "A verification code has been sent to your email address.",
         }
 
+    # No 2FA required — issue token directly
+    user_data = _serialize_user(user)
+    token = create_access_token(user_data)
+    return {
+        "success": True,
+        "token": token,
+        "user": user_data,
+    }
 
 
 @app.post("/internal/safe-echo")
@@ -1245,15 +1253,6 @@ def internal_safe_echo(payload: dict):
     logger.info("internal.safe_echo invoked", extra={"masked_keys": list(masked.keys())})
 
     return {"masked": masked}
-
-    user_data = _serialize_user(user)
-    token = create_access_token(user_data)
-
-    return {
-        "success": True,
-        "token": token,
-        "user": user_data,
-    }
 
 
 @app.post("/api/auth/forgot-password")
