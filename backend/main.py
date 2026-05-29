@@ -1164,40 +1164,40 @@ def login(credentials: dict):
     if not is_user_verified(user):
         raise HTTPException(status_code=403, detail="Account verification pending")
 
-    if bool(user.get("needs_password_reset", False)):
-        challenge = _issue_password_reset_challenge(user, purpose="first_login_reset")
-        return {
-            "success": True,
-            "requires_password_reset": True,
-            "challenge_id": challenge["challenge"]["id"],
-            "message": "First-time login: A verification code has been sent to your email to reset your password.",
-        }
+    # DEMO MODE: password reset challenge disabled
+    # if bool(user.get("needs_password_reset", False)):
+    #     challenge = _issue_password_reset_challenge(user, purpose="first_login_reset")
+    #     return {
+    #         "success": True,
+    #         "requires_password_reset": True,
+    #         "challenge_id": challenge["challenge"]["id"],
+    #         "message": "First-time login: A verification code has been sent to your email to reset your password.",
+    #     }
 
-    if bool(user.get("two_factor_enabled", False)):
-        method = str(user.get("two_factor_method", "email")).lower()
-        if method == "authenticator":
-            if not user.get("totp_secret"):
-                raise HTTPException(status_code=400, detail="Authenticator app is not configured")
-            challenge = _issue_login_challenge(user, method="authenticator")
-            return {
-                "success": True,
-                "requires_two_factor": True,
-                "challenge_id": challenge["challenge"]["id"],
-                "method": "authenticator",
-                "message": "Open your authenticator app to retrieve the verification code.",
-            }
-
-        if method != "email":
-            raise HTTPException(status_code=400, detail="Unsupported two-factor method")
-
-        challenge = _issue_login_challenge(user, method="email")
-        return {
-            "success": True,
-            "requires_two_factor": True,
-            "challenge_id": challenge["challenge"]["id"],
-            "method": challenge["challenge"].get("method", "email"),
-            "message": "A verification code has been sent to your email address.",
-        }
+    # DEMO MODE: 2FA (email OTP + authenticator TOTP) fully disabled
+    # if bool(user.get("two_factor_enabled", False)):
+    #     method = str(user.get("two_factor_method", "email")).lower()
+    #     if method == "authenticator":
+    #         if not user.get("totp_secret"):
+    #             raise HTTPException(status_code=400, detail="Authenticator app is not configured")
+    #         challenge = _issue_login_challenge(user, method="authenticator")
+    #         return {
+    #             "success": True,
+    #             "requires_two_factor": True,
+    #             "challenge_id": challenge["challenge"]["id"],
+    #             "method": "authenticator",
+    #             "message": "Open your authenticator app to retrieve the verification code.",
+    #         }
+    #     if method != "email":
+    #         raise HTTPException(status_code=400, detail="Unsupported two-factor method")
+    #     challenge = _issue_login_challenge(user, method="email")
+    #     return {
+    #         "success": True,
+    #         "requires_two_factor": True,
+    #         "challenge_id": challenge["challenge"]["id"],
+    #         "method": challenge["challenge"].get("method", "email"),
+    #         "message": "A verification code has been sent to your email address.",
+    #     }
 
     # No 2FA required — issue token directly
     user_data = _serialize_user(user)

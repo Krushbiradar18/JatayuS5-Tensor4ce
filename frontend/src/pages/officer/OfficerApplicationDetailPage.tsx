@@ -11,7 +11,7 @@ import {
   ShieldCheck, Activity 
 } from "lucide-react";
 import { getFullDecision, submitOfficerAction } from "@/lib/api";
-import { maskEmail } from "@/lib/masking";
+import { maskEmail, maskPhone } from "@/lib/masking";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 
